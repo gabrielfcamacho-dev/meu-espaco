@@ -167,7 +167,6 @@ docker/
   web/                            Dockerfile (compila o Angular) e nginx.conf
 
 CLAUDE.md, SEGURANCA-DADOS.md     regras para assistentes de IA (inclui a política LGPD)
-CHECKLIST-MIGRACAO.md             andamento da migração e próximos passos
 ```
 
 ## Tabelas
