@@ -8,6 +8,7 @@ As regras gerais e a política de dados estão no `CLAUDE.md` e no `SEGURANCA-DA
 | Para | Comando |
 |---|---|
 | Servidor de desenvolvimento | `npm start` (http://localhost:4200, com proxy para o backend em `localhost:8000`) |
+| No Docker, modo de desenvolvimento | `ng serve` na 8765, com proxy para a `api` em `127.0.0.1:8766` (`proxy.docker.json`) |
 | Todos os testes | `npx ng test --watch=false` |
 | Um arquivo de teste | `npx ng test --watch=false --include=src/app/core/dates.spec.ts` |
 | Build | `npx ng build` |
@@ -40,8 +41,3 @@ Os schematics estão com `skipTests`: specs só existem onde há lógica que val
 - Datas são formatadas em `core/dates.ts` com `Intl` em `pt-BR` e o fuso que vem de `GET /api/me`.
   Não há dados de locale do Angular registrados: se for usar pipes como `date` ou `number`, registre
   `@angular/common/locales/pt` antes.
-
-## Git
-
-`frontend/` tem um repositório git próprio (`frontend/.git`), separado do resto do projeto.
-Ele será removido quando o projeto for publicado como um repositório único na raiz.

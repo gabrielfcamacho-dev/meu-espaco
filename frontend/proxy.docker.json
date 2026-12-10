@@ -1,0 +1,17 @@
+{
+  "/api": {
+    "target": "http://127.0.0.1:8766",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/sanctum": {
+    "target": "http://127.0.0.1:8766",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/up": {
+    "target": "http://127.0.0.1:8766",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

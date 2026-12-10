@@ -75,9 +75,14 @@ Comandos, sempre a partir da raiz (quem roda é o usuário):
 | Estado e saúde | `docker compose -f docker/compose.yaml ps` |
 | Logs | `docker compose -f docker/compose.yaml logs -f api` (ou `web`) |
 | Parar | `docker compose -f docker/compose.yaml down` |
+| Modo de desenvolvimento | `docker compose -f docker/compose.yaml -f docker/compose.dev.yaml up -d` |
 
-- O código fica dentro das imagens (OPcache sem revalidação). Mudanças no PHP ou no Angular só aparecem depois de
-  reconstruir com `up -d --build`: avise quando for o caso.
+- Modo normal: o código fica dentro das imagens (OPcache sem revalidação). Mudanças no PHP ou no Angular só aparecem
+  depois de reconstruir com `up -d --build`: avise quando for o caso.
+- Modo de desenvolvimento (`docker/compose.dev.yaml`, só para desenvolvimento): volumes montam `backend/` e `frontend/`.
+  A `api` relê o PHP alterado (`docker/api/php.dev.ini`) e roda com o uid do usuário. O `web` vira `ng serve`
+  (`node:24-slim`, glibc como o host) na 8765, com proxy em `frontend/proxy.docker.json`. Usa o `vendor/` e o `node_modules/` do host.
+  Volumes de código ficam só nesse arquivo: não os coloque no `compose.yaml`.
 - O contexto de build é a raiz. O `Dockerfile.dockerignore` ao lado de cada Dockerfile impede que `.env`
   e a outra parte entrem na imagem.
 - Não rode `docker compose config`: ele lê e mostra o `backend/.env`.

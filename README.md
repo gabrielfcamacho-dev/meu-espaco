@@ -90,6 +90,21 @@ Abra <http://localhost:8765>.
 
 O código fica **dentro das imagens**, com OPcache sem revalidação de arquivos. Por isso, mudanças no PHP ou no Angular só aparecem depois de reconstruir. Os arquivos do Angular têm um hash no nome, e o `index.html` é sempre revalidado: depois de um build, um F5 já carrega a versão nova. O log do Laravel fica no volume `api-logs` e se mantém entre os builds.
 
+### Modo de desenvolvimento no Docker (código ao vivo)
+
+Para ver as mudanças sem reconstruir as imagens, suba com o arquivo extra `docker/compose.dev.yaml`:
+
+```bash
+docker compose -f docker/compose.yaml -f docker/compose.dev.yaml up -d
+```
+
+Os endereços são os mesmos (8765 e 8766), mas o código vem direto das pastas, por volumes:
+
+- **api:** monta `backend/` e o OPcache relê os arquivos alterados. Mudanças no PHP valem na próxima requisição.
+- **web:** troca o nginx pelo `ng serve`, que recompila e recarrega o navegador a cada alteração no Angular. O proxy para a API fica em `frontend/proxy.docker.json`.
+
+Use só em desenvolvimento. Esse modo usa o `vendor/` e o `node_modules/` da sua máquina: rode `composer install` e `npm ci` antes da primeira vez e reinicie os contêineres depois de instalar dependências. Mudanças no `backend/.env` pedem `up -d --force-recreate api`. Para voltar ao modo normal, rode o `up -d --build` só com o `compose.yaml`.
+
 > As tabelas já existem no banco e as migrations do projeto já constam como aplicadas. Quando houver uma migration nova, faça backup do banco e aplique-a dentro do contêiner `api` com o comando `migrate --force` do Artisan.
 
 ## Desenvolvimento
@@ -163,7 +178,8 @@ frontend/src/styles.css           visual do painel (CSS global)
 
 docker/
   compose.yaml                    os dois contêineres
-  api/                            Dockerfile, Apache e php.ini da API
+  compose.dev.yaml                modo de desenvolvimento (volumes com o código)
+  api/                            Dockerfile, Apache e php.ini da API (php.dev.ini no modo de desenvolvimento)
   web/                            Dockerfile (compila o Angular) e nginx.conf
 
 CLAUDE.md, SEGURANCA-DADOS.md     regras para assistentes de IA (inclui a política LGPD)

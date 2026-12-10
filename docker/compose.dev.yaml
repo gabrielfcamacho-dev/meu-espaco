@@ -1,0 +1,32 @@
+# Modo de desenvolvimento: sobrepõe o compose.yaml e usa o código direto das pastas (volumes),
+# sem precisar reconstruir as imagens a cada mudança. Só para desenvolvimento.
+#   api → monta backend/ e o OPcache relê os arquivos alterados
+#   web → troca o nginx pelo ng serve (recompila e recarrega o navegador sozinho)
+#
+# Rode a partir da raiz do projeto:
+#   docker compose -f docker/compose.yaml -f docker/compose.dev.yaml up -d
+#
+# Usa o vendor/ e o node_modules/ da sua máquina: depois de composer install ou npm install,
+# reinicie com: docker compose -f docker/compose.yaml -f docker/compose.dev.yaml restart
+
+services:
+  api:
+    environment:
+      # Apache com o seu usuário: grava em storage/ sem criar arquivos de root na pasta.
+      APACHE_RUN_USER: "#${HOST_UID:-1000}"
+      APACHE_RUN_GROUP: "#${HOST_GID:-1000}"
+    volumes: !override
+      - ../backend:/var/www/html
+      - ./api/php.dev.ini:/usr/local/etc/php/conf.d/zz-meu-espaco-dev.ini:ro
+
+  web:
+    build: !reset null
+    # Debian (glibc), como o host: o node_modules montado tem binários nativos de glibc, que não carregam no Alpine.
+    image: node:24-slim
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: /frontend
+    command: npx ng serve --host 127.0.0.1 --port 8765 --proxy-config proxy.docker.json
+    environment:
+      NG_CLI_ANALYTICS: "false"
+    volumes:
+      - ../frontend:/frontend
