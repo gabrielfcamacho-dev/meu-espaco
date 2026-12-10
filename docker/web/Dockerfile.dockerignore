@@ -1,0 +1,10 @@
+# Ignore da imagem web (contexto: raiz do projeto). Só frontend/ e docker/web/ entram.
+**/.env
+**/.env.*
+**/.git
+.claude
+backend
+docker/api
+frontend/node_modules
+frontend/dist
+frontend/.angular

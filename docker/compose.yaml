@@ -1,0 +1,43 @@
+# Meu Espaço: dois contêineres, os dois na rede do host (só Linux), para alcançar o PostgreSQL em 127.0.0.1.
+#   web → http://127.0.0.1:8765  (Angular compilado + proxy de /api e /up para a api)
+#   api → http://127.0.0.1:8766  (Laravel, só API JSON)
+#
+# Rode a partir da raiz do projeto:
+#   docker compose -f docker/compose.yaml up -d --build
+
+name: meu-espaco
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/api/Dockerfile
+    image: meu-espaco-api:latest
+    container_name: meu-espaco-api
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - ../backend/.env
+    environment:
+      APP_URL: http://127.0.0.1:8765
+      DB_HOST: 127.0.0.1
+      TZ: America/Sao_Paulo
+    volumes:
+      - api-logs:/var/www/html/storage/logs
+
+  web:
+    build:
+      context: ..
+      dockerfile: docker/web/Dockerfile
+    image: meu-espaco-web:latest
+    container_name: meu-espaco-app
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TZ: America/Sao_Paulo
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  api-logs:

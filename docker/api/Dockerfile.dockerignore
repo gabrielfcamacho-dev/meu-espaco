@@ -1,0 +1,19 @@
+# Ignore da imagem da API (contexto: raiz do projeto). Só backend/ e docker/api/ entram.
+**/.env
+**/.env.*
+!backend/.env.example
+**/.git
+.claude
+frontend
+docker/web
+backend/vendor
+backend/node_modules
+backend/.phpunit.cache
+backend/.phpunit.result.cache
+backend/storage/logs/*.log
+backend/bootstrap/cache/*.php
+backend/storage/framework/cache/data
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*.php
+backend/storage/framework/testing
+!backend/storage/framework/**/.gitignore
